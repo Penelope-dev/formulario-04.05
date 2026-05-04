@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Performance Track</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow);
+        }
+        
+        .admin-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            color: white;
+            font-weight: 500;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .form-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-group input {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 0.75rem;
+            transition: var(--transition);
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .atleta-card {
+            background: white;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+        
+        .atleta-card:hover {
+            box-shadow: var(--shadow);
+        }
+        
+        .atleta-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            transition: var(--transition);
+        }
+        
+        .atleta-header:hover {
+            background: linear-gradient(135deg, #e9ecef, #ffffff);
+        }
+        
+        .atleta-foto {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .atleta-info {
+            flex: 1;
+        }
+        
+        .atleta-nome {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+        
+        .atleta-turma {
+            color: var(--gray);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .tempos-container {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            display: none;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .tempos-container.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .dias-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 0.25rem;
+        }
+        
+        .dia-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e0e0e0;
+            transition: var(--transition);
+        }
+        
+        .dia-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+            border-color: var(--primary-light);
+        }
+        
+        .dia-data {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+        
+        .tempo-input {
+            width: 100%;
+            padding: 0.6rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .tempo-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .btn-salvar-tempo {
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        
+        .tempo-existente {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 1rem;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        
+        .tempo-existente.registrado {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .tempo-existente.pendente {
+            background: #f8f9fa;
+            color: var(--gray);
+        }
+        
+        .resumo-tempos {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6d9);
+            border-radius: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .feedback-msg {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        .badge-count {
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h2>🔐 Painel do Administrador</h2>
+        <button class="logout-btn" onclick="logout()">🚪 Sair</button>
+    </div>
+    
+    <div class="admin-container">
+        <!-- Formulário de Cadastro -->
+        <div class="form-card">
+            <div class="section-title">
+                <span style="font-size: 1.5rem;">📝</span>
+                <h3>Cadastrar Novo Atleta</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>👤 Nome Completo *</label>
+                    <input type="text" id="nomeAtleta" placeholder="Ex: João Silva">
+                </div>
+                <div class="form-group">
+                    <label>🏫 Turma/Equipe</label>
+                    <input type="text" id="turmaAtleta" placeholder="Ex: 3° Ano A">
+                </div>
+                <div class="form-group">
+                    <label>🖼️ URL da Foto</label>
+                    <input type="text" id="fotoAtleta" placeholder="https://exemplo.com/foto.jpg">
+                </div>
+            </div>
+            <button class="btn btn-primary" id="btnCadastrar">➕ Cadastrar Atleta</button>
+        </div>
+        
+        <!-- Lista de Atletas -->
+        <div class="section-title">
+            <span style="font-size: 1.5rem;">🏃‍♂️</span>
+            <h3>Atletas Cadastrados</h3>
+            <span class="badge-count" id="totalAtletas">0</span>
+        </div>
+        <p style="color: var(--gray); margin-bottom: 1rem;">💡 Clique em um atleta para registrar os tempos diários</p>
+        <div id="atletasList"></div>
+    </div>
+
+    <script type="module">
+        import { getAllAtletas, addAtleta, saveTempo, getTemposAtleta, deleteAtleta, getUltimos30Dias } from "./crud.js";
+        
+        let atletasAtuais = [];
+        
+        if (!localStorage.getItem("adminLoggedIn")) {
+            window.location.href = "index.html";
+        }
+        
+        function showToast(message, type = "success") {
+            const toast = document.createElement("div");
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        async function carregarAtletas() {
+            atletasAtuais = await getAllAtletas();
+            document.getElementById("totalAtletas").textContent = atletasAtuais.length;
+            renderizarAtletas();
+        }
+        
+        function renderizarAtletas() {
+            const container = document.getElementById("atletasList");
+            
+            if (atletasAtuais.length === 0) {
+                container.innerHTML = '<div class="card" style="text-align:center; color:var(--gray);">📭 Nenhum atleta cadastrado ainda. Cadastre o primeiro!</div>';
+                return;
+            }
+            
+            container.innerHTML = "";
+            
+            atletasAtuais.forEach(atleta => {
+                const card = document.createElement("div");
+                card.className = "atleta-card";
+                
+                const fotoUrl = atleta.foto || `https://ui-avatars.com/api/?background=2c9c7c&color=fff&name=${encodeURIComponent(atleta.nome)}`;
+                
+                card.innerHTML = `
+                    <div class="atleta-header" data-id="${atleta.id}">
+                        <img class="atleta-foto" src="${fotoUrl}" alt="foto" 
+                             onerror="this.src='https://ui-avatars.com/api/?background=2c9c7c&color=fff&name=${encodeURIComponent(atleta.nome)}'">
+                        <div class="atleta-info">
+                            <div class="atleta-nome">${escapeHtml(atleta.nome)}</div>
+                            <div class="atleta-turma">📚 ${escapeHtml(atleta.turma)}</div>
+                        </div>
+                        <button class="btn btn-danger btn-small btn-excluir" data-id="${atleta.id}">🗑️ Excluir</button>
+                    </div>
+                    <div class="tempos-container" id="tempos-${atleta.id}">
+                        <h4 style="margin-bottom: 0.5rem;">📅 Registrar Tempos - Últimos 30 dias</h4>
+                        <div id="dias-${atleta.id}" class="dias-grid"></div>
+                        <div id="resumo-${atleta.id}" class="resumo-tempos"></div>
+                        <div id="feedback-${atleta.id}" class="feedback-msg"></div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+                
+                const header = card.querySelector(".atleta-header");
+                const temposContainer = card.querySelector(`#tempos-${atleta.id}`);
+                
+                header.addEventListener("click", (e) => {
+                    if (e.target.classList.contains("btn-excluir")) return;
+                    const isOpen = temposContainer.classList.contains("show");
+                    temposContainer.classList.toggle("show");
+                    if (!isOpen && temposContainer.classList.contains("show")) {
+                        carregarTempos(atleta.id);
+                    }
+                });
+                
+                const btnExcluir = card.querySelector(".btn-excluir");
+                btnExcluir.addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    if (confirm(`Tem certeza que deseja excluir ${atleta.nome}?`)) {
+                        await deleteAtleta(atleta.id);
+                        await carregarAtletas();
+                        showToast("✅ Atleta excluído com sucesso!", "success");
+                    }
+                });
+            });
+        }
+        
+        async function carregarTempos(atletaId) {
+            const tempos = await getTemposAtleta(atletaId);
+            const dias30 = getUltimos30Dias();
+            const container = document.getElementById(`dias-${atletaId}`);
+            const resumoDiv = document.getElementById(`resumo-${atletaId}`);
+            
+            if (!container) return;
+            
+            container.innerHTML = "";
+            
+            const temposMap = {};
+            tempos.forEach(t => { temposMap[t.data] = t.tempo; });
+            
+            const diasComRegistro = tempos.length;
+            const melhorTempo = diasComRegistro > 0 ? Math.min(...tempos.map(t => t.tempo)) : null;
+            const piorTempo = diasComRegistro > 0 ? Math.max(...tempos.map(t => t.tempo)) : null;
+            const mediaTempos = diasComRegistro > 0 ? (tempos.reduce((a,b) => a + b.tempo, 0) / tempos.length).toFixed(2) : null;
+            
+            if (diasComRegistro > 0) {
+                resumoDiv.innerHTML = `
+                    📊 <strong>Resumo de ${diasComRegistro}/30 dias registrados</strong><br>
+                    ⏱️ Melhor: ${melhorTempo.toFixed(2)}s | 
+                    🐌 Pior: ${piorTempo.toFixed(2)}s | 
+                    📈 Média: ${mediaTempos}s
+                `;
+            } else {
+                resumoDiv.innerHTML = "📭 Nenhum tempo registrado ainda. Comece a registrar abaixo!";
+            }
+            
+            for (const dia of dias30) {
+                const tempoExistente = temposMap[dia.dataStr];
+                const valor = tempoExistente !== undefined ? tempoExistente : "";
+                const existe = tempoExistente !== undefined;
+                
+                const diaCard = document.createElement("div");
+                diaCard.className = "dia-card";
+                diaCard.innerHTML = `
+                    <div class="dia-data">📆 ${dia.display}</div>
+                    <input type="number" step="0.01" class="tempo-input" id="tempo-${atletaId}-${dia.dataStr}" 
+                           placeholder="Tempo (segundos)" value="${valor}">
+                    <button class="btn btn-success btn-small btn-salvar-tempo" data-id="${atletaId}" data-data="${dia.dataStr}">
+                        💾 Salvar
+                    </button>
+                    <div class="tempo-existente ${existe ? 'registrado' : 'pendente'}">
+                        ${existe ? `✅ Registrado: ${tempoExistente.toFixed(2)}s` : '⏳ Pendente'}
+                    </div>
+                `;
+                container.appendChild(diaCard);
+            }
+            
+            document.querySelectorAll(".btn-salvar-tempo").forEach(btn => {
+                btn.removeEventListener("click", handleSaveTempo);
+                btn.addEventListener("click", handleSaveTempo);
+            });
+        }
+        
+        async function handleSaveTempo(event) {
+            const btn = event.currentTarget;
+            const atletaId = btn.getAttribute("data-id");
+            const data = btn.getAttribute("data-data");
+            const input = document.getElementById(`tempo-${atletaId}-${data}`);
+            const tempo = input.value;
+            
+            if (!tempo || parseFloat(tempo) <= 0) {
+                showToast("❌ Insira um tempo válido!", "error");
+                return;
+            }
+            
+            const tempoNum = parseFloat(tempo);
+            
+            try {
+                await saveTempo(atletaId, data, tempoNum);
+                showToast(`✅ Tempo ${tempoNum.toFixed(2)}s salvo para ${data}!`, "success");
+                await carregarTempos(atletaId);
+            } catch (error) {
+                showToast("❌ Erro ao salvar tempo", "error");
+            }
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        document.getElementById("btnCadastrar").addEventListener("click", async () => {
+            const nome = document.getElementById("nomeAtleta").value;
+            const turma = document.getElementById("turmaAtleta").value;
+            const foto = document.getElementById("fotoAtleta").value;
+            
+            if (!nome) {
+                showToast("❌ Informe o nome do atleta!", "error");
+                return;
+            }
+            
+            try {
+                await addAtleta(nome, foto, turma);
+                document.getElementById("nomeAtleta").value = "";
+                document.getElementById("turmaAtleta").value = "";
+                document.getElementById("fotoAtleta").value = "";
+                showToast("✅ Atleta cadastrado com sucesso!", "success");
+                await carregarAtletas();
+            } catch (error) {
+                showToast("❌ Erro ao cadastrar atleta", "error");
+            }
+        });
+        
+        window.logout = function() {
+            localStorage.removeItem("adminLoggedIn");
+            window.location.href = "index.html";
+        };
+        
+        await carregarAtletas();
+    </script>
+</body>
+</html>

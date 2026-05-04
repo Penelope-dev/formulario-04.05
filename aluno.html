@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aluno - Performance Track</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        .aluno-header {
+            background: linear-gradient(135deg, #2c9c7c 0%, #1f6e56 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow);
+        }
+        
+        .aluno-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .aluno-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        .ranking-card, .chart-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .ranking-card:hover, .chart-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        
+        .melhor-tempo {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            color: #7d5d00;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .ranking-tabela {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .ranking-tabela th, .ranking-tabela td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .ranking-tabela th {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+        
+        .ranking-tabela tr {
+            transition: var(--transition);
+        }
+        
+        .ranking-tabela tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .posicao-1 {
+            background: linear-gradient(135deg, #ffd70020, #ffed4e20);
+            font-weight: bold;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .tempo-badge {
+            font-family: monospace;
+            font-weight: bold;
+            background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray);
+        }
+        
+        .podium {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 1rem;
+            margin: 2rem 0;
+            padding: 1rem;
+        }
+        
+        .podium-item {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 1rem;
+            transition: var(--transition);
+        }
+        
+        .podium-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .podium-1 {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            min-width: 150px;
+        }
+        
+        .podium-2 {
+            background: linear-gradient(135deg, #c0c0c0, #e0e0e0);
+            min-width: 130px;
+        }
+        
+        .podium-3 {
+            background: linear-gradient(135deg, #cd7f32, #e8a87c);
+            min-width: 130px;
+        }
+        
+        .podium-pos {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .podium-nome {
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .podium-tempo {
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+        
+        @media (max-width: 768px) {
+            .podium {
+                flex-direction: column;
+                align-items: center;
+            }
+            .podium-item {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="aluno-header">
+        <h2>🏆 Ranking dos Melhores Tempos</h2>
+        <button class="logout-btn" onclick="window.location.href='index.html'" style="background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); padding:0.6rem 1.2rem; border-radius:2rem; cursor:pointer;">🚪 Sair</button>
+    </div>
+    
+    <div class="aluno-container">
+        <!-- Pódio -->
+        <div id="podiumContainer" class="podium"></div>
+        
+        <div class="ranking-card">
+            <h2>📊 Ranking Geral</h2>
+            <div class="melhor-tempo" id="melhorTempoInfo">
+                🏅 Melhor tempo geral: Carregando...
+            </div>
+            <div class="table-wrapper">
+                <table class="ranking-tabela" id="rankingTabela">
+                    <thead>
+                        <tr><th>Pos</th><th>Foto</th><th>Nome</th><th>Turma</th><th>Melhor Tempo</th><th>Data</th></tr>
+                    </thead>
+                    <tbody id="rankingBody">
+                        <tr><td colspan="6" class="loading"><div class="spinner"></div> Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <h3>📊 Gráfico - Comparativo dos Melhores Tempos</h3>
+            <p style="color: var(--gray); margin-bottom: 1rem;">Menor tempo = Melhor desempenho</p>
+            <div id="chart_div" style="width:100%; height: 400px;"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { getAllAtletas, getMelhorTempoDeCadaAtleta } from "./crud.js";
+        
+        let chartInstance = null;
+        
+        async function carregarRanking() {
+            const atletas = await getAllAtletas();
+            const dadosRanking = [];
+            
+            for (const atleta of atletas) {
+                const melhorTempo = await getMelhorTempoDeCadaAtleta(atleta.id);
+                if (melhorTempo) {
+                    dadosRanking.push({
+                        id: atleta.id,
+                        nome: atleta.nome,
+                        turma: atleta.turma,
+                        foto: atleta.foto,
+                        melhorTempo: melhorTempo.tempo,
+                        melhorTempoData: melhorTempo.data
+                    });
+                }
+            }
+            
+            dadosRanking.sort((a, b) => a.melhorTempo - b.melhorTempo);
+            
+            renderizarPodium(dadosRanking);
+            renderizarTabela(dadosRanking);
+            desenharGrafico(dadosRanking);
+            
+            if (dadosRanking.length > 0) {
+                const melhor = dadosRanking[0];
+                document.getElementById("melhorTempoInfo").innerHTML = `🏅 Melhor tempo geral: ${melhor.nome} - ${melhor.melhorTempo.toFixed(2)} segundos`;
+            }
+        }
+        
+        function renderizarPodium(dados) {
+            const podium = document.getElementById("podiumContainer");
+            if (dados.length === 0) {
+                podium.innerHTML = '';
+                return;
+            }
+            
+            const top3 = dados.slice(0, 3);
+            const medalhas = {0: '🥇', 1: '🥈', 2: '🥉'};
+            
+            podium.innerHTML = top3.map((item, idx) => `
+                <div class="podium-item podium-${idx+1}">
+                    <div class="podium-pos">${medalhas[idx]}</div>
+                    <img src="${item.foto || `https://ui-avatars.com/api/?background=2c9c7c&color=fff&name=${encodeURIComponent(item.nome)}`}" 
+                         style="width: 60px; height: 60px; border-radius: 50%; margin: 0.5rem auto; object-fit: cover; border: 2px solid white;">
+                    <div class="podium-nome">${escapeHtml(item.nome)}</div>
+                    <div class="podium-tempo">⏱️ ${item.melhorTempo.toFixed(2)}s</div>
+                </div>
+            `).join('');
+        }
+        
+        function renderizarTabela(dados) {
+            const tbody = document.getElementById("rankingBody");
+            
+            if (dados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">📭 Nenhum registro de tempo ainda.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = "";
+            
+            dados.forEach((item, idx) => {
+                const posicao = idx + 1;
+                const fotoUrl = item.foto || `https://ui-avatars.com/api/?background=2c9c7c&color=fff&name=${encodeURIComponent(item.nome)}`;
+                const posClass = posicao === 1 ? 'posicao-1' : '';
+                
+                const tr = document.createElement("tr");
+                tr.className = posClass;
+                tr.innerHTML = `
+                    <td><strong>#${posicao}</strong></td>
+                    <td><img src="${fotoUrl}" style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);"></td>
+                    <td><strong>${escapeHtml(item.nome)}</strong></td>
+                    <td>${escapeHtml(item.turma)}</td>
+                    <td><span class="tempo-badge">⏱️ ${item.melhorTempo.toFixed(2)} s</span></td>
+                    <td>${item.melhorTempoData ? new Date(item.melhorTempoData).toLocaleDateString('pt-BR') : '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        function desenharGrafico(dados) {
+            if (!window.google) {
+                setTimeout(() => desenharGrafico(dados), 200);
+                return;
+            }
+            
+            google.charts.load('current', { packages: ['corechart'] });
+            google.charts.setOnLoadCallback(() => {
+                const data = new google.visualization.DataTable();
+                data.addColumn('string', 'Atleta');
+                data.addColumn('number', 'Melhor Tempo (segundos)');
+                
+                const top10 = dados.slice(0, 10);
+                
+                if (top10.length === 0) {
+                    data.addRows([['Nenhum dado', 0]]);
+                } else {
+                    top10.forEach(item => {
+                        let nomeExib = item.nome.length > 20 ? item.nome.substring(0, 17) + "..." : item.nome;
+                        data.addRow([`${nomeExib}`, item.melhorTempo]);
+                    });
+                }
+                
+                const options = {
+                    title: 'Ranking dos Melhores Tempos',
+                    hAxis: { title: 'Tempo em segundos (menor = melhor)' },
+                    vAxis: { title: 'Atletas' },
+                    backgroundColor: 'transparent',
+                    colors: ['#2c9c7c'],
+                    legend: { position: 'none' },
+                    chartArea: { width: '65%', height: '70%' },
+                    animation: { startup: true, duration: 1000, easing: 'out' }
+                };
+                
+                const chartDiv = document.getElementById('chart_div');
+                if (chartInstance && chartInstance.clearChart) {
+                    chartInstance.clearChart();
+                }
+                chartInstance = new google.visualization.BarChart(chartDiv);
+                chartInstance.draw(data, options);
+            });
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        await carregarRanking();
+        setInterval(carregarRanking, 30000);
+    </script>
+</body>
+</html>
